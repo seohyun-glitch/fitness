@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="개인 운동 기록 대시보드 - 운동 데이터를 기록하고 통계와 인사이트를 확인하세요">
+    <title>FitTrack - 운동 기록 대시보드</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="fitness.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 20V10"/>
+                        <path d="M12 20V4"/>
+                        <path d="M6 20v-6"/>
+                    </svg>
+                </div>
+                <span class="logo-text">FitTrack</span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="dashboard" id="navDashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>대시보드</span>
+                </button>
+                <button class="nav-item" data-section="log" id="navLog">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    <span>운동 기록</span>
+                </button>
+                <button class="nav-item" data-section="insights" id="navInsights">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>인사이트</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="resetDataBtn" class="nav-item nav-danger">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span>데이터 초기화</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button id="mobileMenuBtn" class="mobile-menu-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div>
+                        <h1 id="pageTitle" class="page-title">대시보드</h1>
+                        <p id="pageSubtitle" class="page-subtitle">운동 현황을 한눈에 확인하세요</p>
+                    </div>
+                </div>
+                <button id="addWorkoutBtn" class="btn btn-primary btn-glow">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    운동 기록하기
+                </button>
+            </header>
+
+            <!-- ===== DASHBOARD SECTION ===== -->
+            <section id="sectionDashboard" class="section active-section">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card" id="statTotalWorkouts">
+                        <div class="stat-icon icon-purple">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">총 운동 횟수</span>
+                            <span class="stat-value" id="valTotalWorkouts">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="statTotalCalories">
+                        <div class="stat-icon icon-orange">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">총 소모 칼로리</span>
+                            <span class="stat-value" id="valTotalCalories">0 <small>kcal</small></span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="statAvgDuration">
+                        <div class="stat-icon icon-cyan">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">평균 운동 시간</span>
+                            <span class="stat-value" id="valAvgDuration">0 <small>분</small></span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="statStreak">
+                        <div class="stat-icon icon-green">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">연속 운동일</span>
+                            <span class="stat-value" id="valStreak">0 <small>일</small></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <div class="chart-card chart-wide">
+                        <div class="chart-header">
+                            <h3>주간 칼로리 소모 추이</h3>
+                            <div class="chart-period-btns">
+                                <button class="period-btn active" data-period="week">주간</button>
+                                <button class="period-btn" data-period="month">월간</button>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="calorieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>운동 유형 분포</h3>
+                        </div>
+                        <div class="chart-body chart-body-doughnut">
+                            <canvas id="typeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Workouts Mini-list -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>최근 운동</h3>
+                        <button class="btn btn-ghost" id="viewAllLogBtn">전체보기 →</button>
+                    </div>
+                    <div id="recentWorkoutsList" class="recent-list">
+                        <!-- JS Injected -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== WORKOUT LOG SECTION ===== -->
+            <section id="sectionLog" class="section">
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label for="filterType">운동 유형</label>
+                        <select id="filterType" class="filter-select">
+                            <option value="all">전체</option>
+                            <option value="running">러닝</option>
+                            <option value="cycling">사이클링</option>
+                            <option value="swimming">수영</option>
+                            <option value="weight_training">웨이트</option>
+                            <option value="yoga">요가</option>
+                            <option value="hiking">등산</option>
+                            <option value="other">기타</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterIntensity">강도</label>
+                        <select id="filterIntensity" class="filter-select">
+                            <option value="all">전체</option>
+                            <option value="low">낮음</option>
+                            <option value="medium">보통</option>
+                            <option value="high">높음</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterDateFrom">시작일</label>
+                        <input type="date" id="filterDateFrom" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterDateTo">종료일</label>
+                        <input type="date" id="filterDateTo" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <label for="sortBy">정렬</label>
+                        <select id="sortBy" class="filter-select">
+                            <option value="date_desc">최신순</option>
+                            <option value="date_asc">오래된순</option>
+                            <option value="calories_desc">칼로리 높은순</option>
+                            <option value="duration_desc">시간 긴순</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Log Table -->
+                <div class="card log-card">
+                    <div class="table-wrapper">
+                        <table class="log-table" id="logTable">
+                            <thead>
+                                <tr>
+                                    <th>날짜</th>
+                                    <th>유형</th>
+                                    <th>시간</th>
+                                    <th>칼로리</th>
+                                    <th>강도</th>
+                                    <th>메모</th>
+                                    <th>관리</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logTableBody">
+                                <!-- JS Injected -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="logEmpty" class="empty-state hidden">
+                        <div class="empty-icon">🏋️</div>
+                        <p>기록된 운동이 없습니다.</p>
+                        <p class="empty-sub">운동을 기록해보세요!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== INSIGHTS SECTION ===== -->
+            <section id="sectionInsights" class="section">
+                <div class="insights-grid" id="insightsGrid">
+                    <!-- JS Injected -->
+                </div>
+                <div id="insightsEmpty" class="empty-state hidden">
+                    <div class="empty-icon">💡</div>
+                    <p>인사이트를 생성하려면 운동 데이터가 필요합니다.</p>
+                    <p class="empty-sub">최소 3개 이상의 운동을 기록해주세요.</p>
+                </div>
+
+                <!-- Weekly Comparison Chart -->
+                <div class="chart-card chart-full" id="insightChartCard" style="display:none;">
+                    <div class="chart-header">
+                        <h3>주간 비교 분석</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="weeklyCompareChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===== ADD/EDIT WORKOUT MODAL ===== -->
+    <div id="workoutModal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <header class="modal-header">
+                <h2 id="modalTitle">운동 기록하기</h2>
+                <button id="closeModalBtn" class="btn-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </header>
+            <form id="workoutForm" class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="inputType">운동 유형</label>
+                        <select id="inputType" required>
+                            <option value="">선택하세요</option>
+                            <option value="running">🏃 러닝</option>
+                            <option value="cycling">🚴 사이클링</option>
+                            <option value="swimming">🏊 수영</option>
+                            <option value="weight_training">🏋️ 웨이트</option>
+                            <option value="yoga">🧘 요가</option>
+                            <option value="hiking">🥾 등산</option>
+                            <option value="other">⚡ 기타</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputDate">날짜</label>
+                        <input type="date" id="inputDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="inputDuration">운동 시간 (분)</label>
+                        <input type="number" id="inputDuration" min="1" max="600" placeholder="예: 45" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputCalories">소모 칼로리 (kcal)</label>
+                        <input type="number" id="inputCalories" min="0" max="5000" placeholder="예: 350">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputIntensity">운동 강도</label>
+                    <div class="intensity-selector">
+                        <label class="intensity-option">
+                            <input type="radio" name="intensity" value="low">
+                            <span class="intensity-badge badge-low">🟢 낮음</span>
+                        </label>
+                        <label class="intensity-option">
+                            <input type="radio" name="intensity" value="medium" checked>
+                            <span class="intensity-badge badge-medium">🟡 보통</span>
+                        </label>
+                        <label class="intensity-option">
+                            <input type="radio" name="intensity" value="high">
+                            <span class="intensity-badge badge-high">🔴 높음</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputNotes">메모</label>
+                    <textarea id="inputNotes" rows="3" placeholder="운동에 대한 메모를 남겨보세요"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelModalBtn" class="btn btn-secondary">취소</button>
+                    <button type="submit" class="btn btn-primary">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <script src="fitness.js"></script>
+</body>
+</html>
